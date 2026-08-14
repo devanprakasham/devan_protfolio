@@ -18,7 +18,7 @@ function StatCounter({ value, duration = 1.5, suffix = '', decimals = 0 }: Count
   useEffect(() => {
     if (!isInView) return;
 
-    let start = 0;
+    const start = 0;
     const end = value;
     const totalFrames = Math.round(duration * 60);
     let frame = 0;

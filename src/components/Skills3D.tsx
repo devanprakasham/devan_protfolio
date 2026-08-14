@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useMemo } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -26,26 +26,32 @@ const skillsList: Skill[] = [
   { name: 'Problem Solving', percentage: 88, color: '#22c55e' },
 ];
 
-function SkillSphere({ skill, position }: { skill: Skill; position: [number, number, number] }) {
+function generateDeterministicParticles(seed: number) {
+  const count = 25;
+  const arr = new Float32Array(count * 3);
+  const speeds: { x: number; y: number; z: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = ((i * 137.5 + seed * 45) % 360) * (Math.PI / 180);
+    const speed = 1.2 + ((i + seed) % 5) * 0.4;
+    speeds.push({
+      x: Math.cos(angle) * speed,
+      y: Math.sin(angle) * speed,
+      z: ((((i * 7 + seed) % 10) - 5) / 5) * 1.5,
+    });
+    arr[i * 3] = 0;
+    arr[i * 3 + 1] = 0;
+    arr[i * 3 + 2] = 0;
+  }
+  return { positions: arr, speeds };
+}
+
+function SkillSphere({ skill, position, index }: { skill: Skill; position: [number, number, number]; index: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
-  const [particlesActive, setParticlesActive] = useState(false);
 
-  // Generate local burst particles for hover effect
-  const localParticles = useMemo(() => {
-    const count = 25;
-    const arr = new Float32Array(count * 3);
-    const speeds = [];
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 2 + 1;
-      speeds.push({ x: Math.cos(angle) * speed, y: Math.sin(angle) * speed, z: (Math.random() - 0.5) * 2 });
-      arr[i * 3] = 0;
-      arr[i * 3 + 1] = 0;
-      arr[i * 3 + 2] = 0;
-    }
-    return { positions: arr, speeds };
-  }, []);
+  // Generate local burst particles for hover effect deterministically
+  const localParticles = useMemo(() => generateDeterministicParticles(index), [index]);
+
 
   const particleMeshRef = useRef<THREE.Points>(null);
 
@@ -87,11 +93,9 @@ function SkillSphere({ skill, position }: { skill: Skill; position: [number, num
         position={position}
         onPointerOver={() => {
           setHovered(true);
-          setParticlesActive(true);
         }}
         onPointerOut={() => {
           setHovered(false);
-          setParticlesActive(false);
         }}
         scale={hovered ? 1.35 : 1}
       >
@@ -207,7 +211,7 @@ function GalaxyGroup() {
   return (
     <group ref={groupRef}>
       {spheres.map((s, index) => (
-        <SkillSphere key={index} skill={s.skill} position={s.pos} />
+        <SkillSphere key={index} index={index} skill={s.skill} position={s.pos} />
       ))}
     </group>
   );

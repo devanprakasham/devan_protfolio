@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Avatar3D from './Avatar3D';
-import Link from 'next/link';
 
 const roles = [
   'Flutter Developer',
@@ -18,7 +17,6 @@ export default function Hero() {
   const [typingSpeed, setTypingSpeed] = useState(100);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
     const currentFullText = roles[roleIndex];
 
     const handleTyping = () => {
@@ -45,7 +43,7 @@ export default function Hero() {
       }
     };
 
-    timer = setTimeout(handleTyping, typingSpeed);
+    const timer = setTimeout(handleTyping, typingSpeed);
     return () => clearTimeout(timer);
   }, [displayText, isDeleting, roleIndex, typingSpeed]);
 
@@ -62,7 +60,7 @@ export default function Hero() {
             className="space-y-4"
           >
             <span className="text-sky-400 font-space tracking-[0.3em] uppercase text-sm md:text-base font-bold">
-              HELLO, I'M
+              HELLO, I&apos;M
             </span>
             <div className="relative inline-block">
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-sora font-extrabold text-white tracking-tight">

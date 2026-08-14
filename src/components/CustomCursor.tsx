@@ -7,7 +7,6 @@ export default function CustomCursor() {
   const outerCursorRef = useRef<HTMLDivElement>(null);
   const innerCursorRef = useRef<HTMLDivElement>(null);
   const [cursorText, setCursorText] = useState('');
-  const [isHovered, setIsHovered] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
 
   useEffect(() => {
@@ -81,7 +80,6 @@ export default function CustomCursor() {
         const cursorType = hoverTarget.getAttribute('data-cursor');
         const text = hoverTarget.getAttribute('data-cursor-text') || '';
 
-        setIsHovered(true);
         if (cursorType === 'pointer' || cursorType === 'magnetic') {
           gsap.to(outer, {
             width: 50,
@@ -116,7 +114,6 @@ export default function CustomCursor() {
       const target = e.target as HTMLElement;
       const hoverTarget = target.closest('[data-cursor]');
       if (hoverTarget) {
-        setIsHovered(false);
         setCursorText('');
         gsap.to(outer, {
           width: 32,

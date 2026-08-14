@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import gsap from 'gsap';
 
 interface LoaderProps {
@@ -13,37 +13,8 @@ export default function Loader({ onComplete }: LoaderProps) {
   const percentRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [progress, setProgress] = useState(0);
-  const [exploded, setExploded] = useState(false);
 
-  useEffect(() => {
-    // Count animation
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setExploded(true);
-        triggerExplosion();
-      },
-    });
-
-    // Simulate loading progress
-    const obj = { val: 0 };
-    tl.to(obj, {
-      val: 100,
-      duration: 1.8,
-      ease: 'power2.out',
-      onUpdate: () => {
-        setProgress(Math.floor(obj.val));
-      },
-    });
-
-    // Logo reveal pulse
-    gsap.fromTo(
-      logoRef.current,
-      { opacity: 0.1, scale: 0.8 },
-      { opacity: 1, scale: 1, duration: 1.2, repeat: -1, yoyo: true, ease: 'power1.inOut' }
-    );
-  }, []);
-
-  const triggerExplosion = () => {
+  const triggerExplosion = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -133,7 +104,34 @@ export default function Loader({ onComplete }: LoaderProps) {
     });
 
     animateParticles();
-  };
+  }, [onComplete]);
+
+  useEffect(() => {
+    // Count animation
+    const tl = gsap.timeline({
+      onComplete: () => {
+        triggerExplosion();
+      },
+    });
+
+    // Simulate loading progress
+    const obj = { val: 0 };
+    tl.to(obj, {
+      val: 100,
+      duration: 1.8,
+      ease: 'power2.out',
+      onUpdate: () => {
+        setProgress(Math.floor(obj.val));
+      },
+    });
+
+    // Logo reveal pulse
+    gsap.fromTo(
+      logoRef.current,
+      { opacity: 0.1, scale: 0.8 },
+      { opacity: 1, scale: 1, duration: 1.2, repeat: -1, yoyo: true, ease: 'power1.inOut' }
+    );
+  }, [triggerExplosion]);
 
   return (
     <div
@@ -195,3 +193,4 @@ export default function Loader({ onComplete }: LoaderProps) {
     </div>
   );
 }
+

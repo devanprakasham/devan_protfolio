@@ -89,7 +89,7 @@ function HolographicCore() {
           const radius = 3.5;
           const x = Math.cos(angle) * radius;
           const z = Math.sin(angle) * radius;
-          const y = (Math.random() - 0.5) * 2;
+          const y = (((i * 5 + 3) % 10) - 5) / 5;
 
           return (
             <mesh key={i} position={[x, y, z]}>
